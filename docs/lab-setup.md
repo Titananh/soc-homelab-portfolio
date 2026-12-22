@@ -3,7 +3,7 @@
 Tailored for an **Apple Silicon (`arm64`) Mac** with **16 GB RAM**, **~40 GiB free SSD**, and **VMware Fusion** already installed.
 
 > **Important hardware constraints (checked 2026):**
-> 1. **Splunk Enterprise** has no native ARM64 Linux Docker image — run the **macOS `.dmg` installer via Rosetta 2** (lightest disk footprint) or Docker with `platform: linux/amd64`.
+> 1. **Splunk Enterprise** ships a **native ARM macOS `.dmg`/`.tgz` installer** (seen in `10.9.0.3`, lightest disk footprint — preferred). The official Docker image (`splunk/splunk`) remains `linux/amd64` only.
 > 2. **Splunk Universal Forwarder** has no native Windows ARM64 installer, and x64 emulation does not officially support `WinEventLog://` collection. Use the **PowerShell → Splunk HEC** shipper in `configs/windows/send-to-splunk-hec.ps1` (or public datasets).
 > 3. With **~40 GiB free disk**, avoid running 3 heavy VMs at once — pick **Option A** or **Option B** below.
 
@@ -11,8 +11,8 @@ Tailored for an **Apple Silicon (`arm64`) Mac** with **16 GB RAM**, **~40 GiB fr
 
 ## Option A — Native Splunk on Mac + 1 Windows 11 ARM64 VM *(Best if you clear ~10–15 GB more)*
 
-1. **Splunk Enterprise (macOS host via Rosetta 2, ~2–3 GB disk):**
-   - Download the macOS `.dmg` from Splunk Enterprise Free/Trial.
+1. **Splunk Enterprise (native ARM macOS `.dmg`, ~2–3 GB disk):**
+   - Download the **ARM macOS `.dmg`** from Splunk Enterprise Free/Trial (`10.9.x` — 500 MB/day trial, convertible to perpetual Free license after 60 days).
    - Start Splunk:
      ```bash
      sudo /Applications/Splunk/bin/splunk start --accept-license

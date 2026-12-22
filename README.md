@@ -11,7 +11,7 @@ Hands-on **Blue Team / Security Operations (SOC)** home lab, detection rules (`S
 
 ## Lab Architecture (Apple Silicon Mac · 16 GB RAM)
 
-Designed to stay lean on a **40 GiB free SSD** budget (native macOS Splunk via Rosetta 2, or optional `linux/amd64` Docker container, paired with **VMware Fusion** for ARM64 guest VMs):
+Designed to stay lean on a **40 GiB free SSD** budget (**native ARM macOS Splunk Enterprise `.dmg`**, or optional `linux/amd64` Docker container, paired with **VMware Fusion** for ARM64 guest VMs):
 
 ```mermaid
 flowchart LR
