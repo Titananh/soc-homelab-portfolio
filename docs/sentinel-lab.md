@@ -1,26 +1,21 @@
-# Microsoft Sentinel Lab Guide (`SC-200` Weeks 8–9)
+# Microsoft Sentinel lab notes (`SC-200`)
 
-> **Cost safety:** Always create an Azure **Budget Alert** (e.g., `$5` / `$20` threshold) immediately after activating your Azure Free Account (`$200` credit / 30 days). Delete the resource group once you finish capturing screenshots and verifying rules.
+Set an Azure Budget Alert (for example $5 and $20) right after activating the Azure Free Account ($200 credit for 30 days). Delete the resource group once testing and screenshots are finished so idle ingestion never eats the credit.
 
-## Scope to Practice
+## Checklist
 
-1. Create a dedicated **Resource Group** (e.g., `rg-sc200-lab`).
-2. Create a **Log Analytics Workspace** and onboard **Microsoft Sentinel**.
-3. Enable a lightweight connector or upload sample JSON/CSV security logs (keep ingestion minimal).
-4. Recreate **2 Analytics Rules** from `../queries/kql/detections.kql` and map their **MITRE ATT&CK** tactics/techniques.
-5. Configure **1 basic Automation Rule + Logic App Playbook** (e.g., tag incident or send summary).
-6. Review **RBAC least-privilege roles** heavily tested in `SC-200`:
-   - `Microsoft Sentinel Reader`
-   - `Microsoft Sentinel Responder`
-   - `Microsoft Sentinel Contributor`
-   - `Logic App Contributor`
-   - `Security Reader` / `Security Administrator`
-7. Save sanitized screenshots into `../screenshots/`, then **delete `rg-sc200-lab`** when done.
+1. Create a dedicated resource group named `rg-sc200-lab`.
+2. Deploy a Log Analytics Workspace and attach Microsoft Sentinel.
+3. Turn on one lightweight connector or upload a small sample of JSON/CSV logs.
+4. Rebuild two Analytics Rules from `../queries/kql/detections.kql` and map their MITRE ATT&CK tactics and techniques.
+5. Add one Automation Rule linked to a simple Logic App playbook (for instance tagging an incident).
+6. Test and review the least-privilege RBAC roles covered in `SC-200`: `Microsoft Sentinel Reader`, `Microsoft Sentinel Responder`, `Microsoft Sentinel Contributor`, `Logic App Contributor`, `Security Reader`, and `Security Administrator`.
+7. Save redacted screenshots to `../screenshots/` and delete `rg-sc200-lab`.
 
-## Verification Status
+## Progress
 
-- [ ] Budget alert configured before Sentinel deployment
-- [ ] Workspace & Sentinel onboarded
-- [ ] 2 KQL Analytics Rules validated
-- [ ] 1 Automation Rule / Playbook tested
-- [ ] Resource group cleaned up (`rg-sc200-lab` deleted)
+- [ ] Budget alert created before deploying Sentinel
+- [ ] Workspace and Sentinel deployed
+- [ ] Two KQL Analytics Rules tested
+- [ ] One Automation Rule and Logic App playbook tested
+- [ ] `rg-sc200-lab` deleted after testing

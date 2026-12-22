@@ -1,67 +1,66 @@
-# Incident Report: IR-XXX — [Short Title]
+# Incident report: IR-XXX (short title)
 
 | Field | Value |
 | :--- | :--- |
-| **Report ID** | `IR-XXX` |
-| **Date (UTC+7)** | `YYYY-MM-DD` |
-| **Environment / Data Source** | Live Isolated Lab (`Win11 ARM64 → Splunk HEC`) / Public Replay Dataset *(specify honestly)* |
-| **Severity** | Low / Medium / High / Critical |
-| **Verdict** | True Positive (Simulated) / Benign True Positive / False Positive |
-| **MITRE ATT&CK** | e.g., `T1059.001` (PowerShell) |
+| Report ID | `IR-XXX` |
+| Date (UTC+7) | `YYYY-MM-DD` |
+| Data source | Public replay dataset / isolated Win11 ARM64 VM via HEC |
+| Severity | Low / Medium / High / Critical |
+| Verdict | True Positive (simulated) / Benign True Positive / False Positive |
+| MITRE ATT&CK | e.g. `T1059.001` |
 
-## 1. Executive Summary
+## Summary
 
-2–3 sentences: what threat was simulated/observed, how it was detected, scope of impact, and final disposition.
+What happened, how it surfaced, what was affected, and how the alert was closed.
 
-## 2. Investigation Hypothesis
+## Hypothesis
 
-What adversary behavior or anomaly were you testing for, and which telemetry sources should expose it?
+What behavior were you checking for, and which log sources should capture it?
 
-## 3. Timeline & Pivot Walkthrough
+## Timeline and triage pivots
 
-| Timestamp | Host | Observation / Analyst Pivot | Log Source / Event ID |
+| Timestamp | Host | Observation or pivot query | Log source / Event ID |
 | :--- | :--- | :--- | :--- |
-| `HH:MM:SS` | | Initial alert or trigger | e.g., `Sysmon Event ID 1` |
-| `HH:MM:SS` | | Pivot query executed (parent process / network / persistence) | |
-| `HH:MM:SS` | | Root cause confirmed / alert closed or escalated | |
+| `HH:MM:SS` | | Initial alert or trigger | e.g. `Sysmon Event ID 1` |
+| `HH:MM:SS` | | Follow-up pivot (parent process, network, persistence) | |
+| `HH:MM:SS` | | Root cause confirmed | |
 
-## 4. Detection Logic
+## Detection logic
 
-### Splunk (SPL)
+Splunk (SPL):
+
 ```spl
--- Paste the exact SPL query verified in your lab --
+-- verified SPL query --
 ```
 
-### Microsoft Sentinel / Defender (KQL equivalent)
+Microsoft Sentinel or Defender (KQL):
+
 ```kql
--- Paste the matching KQL query --
+-- matching KQL query --
 ```
 
-### Sigma Rule Reference
-Link to rule file under `../rules/sigma/` (if created).
+Sigma rule: link the matching file under `../rules/sigma/` if present.
 
-## 5. Indicators of Compromise (IOCs)
+## Indicators of compromise
 
-| Type | Value (defanged if external) | Context |
+| Type | Value (defang external URLs/IPs) | Context |
 | :--- | :--- | :--- |
-| IP / Domain | e.g., `198.51.100[.]10` | |
+| IP / Domain | e.g. `198.51.100[.]10` | |
 | Hash (SHA-256) | | |
 | Process / Command | | |
 
-## 6. Evidence Screenshots
+## Evidence
 
-*(Link sanitized screenshots saved under `../screenshots/` — annotate key fields.)*
+Link redacted screenshots saved under `../screenshots/`.
 
-## 7. False Positives & Tuning
+## False positives and tuning
 
-- **What legitimate activity triggered (or could trigger) this alert?**
-- **Exact filter/threshold change made to reduce noise without blinding the rule:**
+Note what benign activity triggered (or could trigger) the rule, and the exact filter or threshold adjustment that reduces noise without hiding real abuse.
 
-## 8. Containment, Eradication & Hardening
+## Containment and hardening
 
-- **Immediate Containment:** (isolate endpoint, revoke sessions, disable account, block IP)
-- **Long-Term Hardening:** (PowerShell Script Block Logging, Constrained Language Mode, MFA, least privilege)
+Immediate containment steps (isolate host, revoke sessions, disable account, block IP) and longer-term hardening (PowerShell Script Block Logging, Constrained Language Mode, MFA, least privilege).
 
-## 9. Troubleshooting / Lessons Learned
+## Issues hit and lessons learned
 
-Briefly note any parsing, forwarding, or query mistakes encountered and how you fixed them.
+Record any parsing quirks, missing fields, or query mistakes from this run and how they were resolved.

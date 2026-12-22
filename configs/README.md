@@ -1,8 +1,8 @@
-# Sanitized Lab Configs
+# Sanitized configs
 
-Only store **sanitized** configuration templates here. Never commit real passwords, HEC tokens, private keys, or personal IP addresses.
+Templates stored here contain placeholders only. Keep real passwords, HEC tokens, private keys, and personal IP addresses out of Git.
 
-- `splunk/inputs.conf` — Reference receiver & index inputs for Splunk Enterprise.
-- `splunk/docker-compose.yml` — Optional `linux/amd64` Docker Compose for Apple Silicon Macs (if using Docker Desktop/OrbStack).
-- `windows/send-to-splunk-hec.ps1` — PowerShell script to ship Windows 11 ARM64 Security & Sysmon events to Splunk HEC as JSON (workaround for lack of native ARM64 Splunk Universal Forwarder).
-- `linux/linux-audit-notes.md` — Notes for Ubuntu ARM64 `auth.log` / `auditd` forwarding.
+- `splunk/inputs.conf`: reference receiver port (`9997`) and optional local file monitor for Splunk Enterprise.
+- `splunk/docker-compose.yml`: optional `linux/amd64` Docker Compose setup for Apple Silicon Macs if Docker Desktop or OrbStack is installed.
+- `windows/send-to-splunk-hec.ps1`: PowerShell shipper that sends Windows 11 ARM64 Security and Sysmon events to Splunk HEC as JSON.
+- `linux/linux-audit-notes.md`: notes for Ubuntu ARM64 `auth.log` and `auditd` collection.

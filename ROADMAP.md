@@ -1,31 +1,27 @@
-# Lộ trình 12 tuần trên Mac Apple Silicon: Splunk Free → Home Lab GitHub → `SC-200`
+# Kế hoạch 12 tuần (Mac Apple Silicon, `SC-200`)
 
-> **Tối ưu chi phí SV:** Học hết 8 module miễn phí trên Splunk Education + dựng Home Lab thật bằng **Splunk Free ($0)** *(không bắt buộc tốn $130 thi `SPLK-1001` ngay)*, dồn ngân sách thi **1 chứng chỉ duy nhất: `Microsoft SC-200`** (giá SV Việt Nam).
->
-> **Cấu hình máy tham chiếu:** Mac Apple Silicon (`arm64`), **16 GB RAM**, ~**40 GiB ổ cứng trống**, đã có sẵn **`VMware Fusion.app`**. Nhịp học: **2–2,5 giờ/ngày** (cuối tuần 4 giờ).
+Ghi chép cá nhân cho 12 tuần tự học SOC theo hướng tiết kiệm: học hết 8 module miễn phí trên Splunk Education và làm lab bằng Splunk Free, sau đó dồn lệ phí thi chứng chỉ `Microsoft SC-200` (giá sinh viên). Nếu dư ngân sách sau này mới thi thêm `SPLK-1001`.
 
----
+Máy đang dùng: Mac Apple Silicon (`arm64`), 16 GB RAM, khoảng 40 GiB ổ cứng trống, có sẵn `VMware Fusion.app`. Nhịp học dự kiến 2 đến 2,5 giờ mỗi ngày thường, cuối tuần 4 giờ.
 
-## Chặng 1 — Tuần 1 đến Tuần 4: Splunk Free + Home Lab SOC (đủ nộp CV sớm nếu gấp)
+## Tuần 1 đến tuần 4 (Splunk Free và home lab)
 
-| Tuần | Học gì (Kiến thức) | Thực hành Lab (Mac ARM64) | File cần commit lên GitHub |
+| Tuần | Nội dung học | Thực hành trên Mac | Cập nhật GitHub |
 | :---: | :--- | :--- | :--- |
-| **1** | • `education.splunk.com` (free): **`Intro to Splunk`**, **`Working with Time`**<br>• Ôn nhanh TCP/IP, DNS, HTTP, SMB | Cài **Splunk Enterprise native ARM macOS `.dmg`** (bản `10.9.x`, nhẹ ổ cứng nhất) theo [docs/lab-setup.md](./docs/lab-setup.md); bật HEC `:8088`; nạp thử log mẫu luyện `earliest=`, `AND/OR/NOT`, wildcard `*` | • Cập nhật bảng tiến độ trong `README.md`<br>• Ghi chú lệnh hay dùng vào `queries/spl/README.md`<br>• 1 ảnh Splunk UI hoạt động (đã ẩn thông tin riêng) vào `screenshots/` |
-| **2** | • **`Using Fields`**, **`Statistical Processing`**, **`Search Optimization`**<br>• Windows Event IDs (`4624/4625/4688/4698/4720/7045`) + Sysmon (`1/3/10/11/22`) | Chọn **Phương án A** (VM Windows 11 ARM64 trên VMware Fusion + Sysmon native + [send-to-splunk-hec.ps1](./configs/windows/send-to-splunk-hec.ps1)) **hoặc Phương án B** (nạp dataset JSON/EVTX chuẩn để tiết kiệm ổ cứng) | • Cập nhật `configs/splunk/inputs.conf` (đã làm sạch)<br>• Ghi thêm ít nhất 1–2 lỗi thật + cách sửa vào [docs/troubleshooting.md](./docs/troubleshooting.md)<br>• Ảnh bằng chứng telemetry đổ về Splunk trong `screenshots/` |
-| **3** | • **`Visualizations`**, **`Leveraging Lookups and Subsearches`**, **`Scheduling Reports and Alerts`**<br>• Lướt **TryHackMe** rooms free (*Windows Event Logs / Wireshark*) | Mô phỏng an toàn **Atomic Red Team** kịch bản **`T1059.001`** (Encoded PowerShell) & **`T1053.005`** (Scheduled Task); dựng **1 Dashboard**, **2 Alert**, **1 CSV Lookup** | • Tạo `incident-reports/IR-001-encoded-powershell.md` (theo `TEMPLATE.md`, đủ *Hypothesis → Pivot → False Positive Tuning*)<br>• Commit 1 ảnh Dashboard/Alert + cập nhật `rules/sigma/` |
-| **4** | • Đọc header email phishing (`SPF/DKIM/DMARC`) + Wireshark PCAP cơ bản<br>• Mở tài khoản **Microsoft Learn (email cá nhân)** & gửi xác minh **`Student - Verified`** | Mô phỏng **`T1110.001`** (Brute-force trong lab cô lập / log SSH mẫu); ghi lại hành vi admin hợp lệ nào gây **False Positive** và cách lọc | • Tạo `IR-002` (`T1053.005`) & `IR-003` (`T1110.001`)<br>• Hoàn thiện header comment + mục tuning trong `queries/spl/detections.spl`<br>• Cập nhật trạng thái bảng [incident-reports/README.md](./incident-reports/README.md) |
+| 1 | Module free trên `education.splunk.com`: `Intro to Splunk`, `Working with Time`. Ôn TCP/IP, DNS, HTTP, SMB. | Cài Splunk Enterprise native ARM macOS `.dmg` bản `10.9.x` theo [docs/lab-setup.md](./docs/lab-setup.md). Bật HEC `:8088`, nạp log mẫu tập `earliest=`, `AND/OR/NOT`, wildcard `*`. | Cập nhật tiến độ ở `README.md`, thêm ghi chú vào `queries/spl/README.md`, lưu 1 ảnh giao diện Splunk vào `screenshots/`. |
+| 2 | `Using Fields`, `Statistical Processing`, `Search Optimization`. Ôn Windows Event ID (`4624/4625/4688/4698/4720/7045`) và Sysmon (`1/3/10/11/22`). | Theo Phương án B (nạp dataset JSON/EVTX công khai cho nhẹ ổ cứng), hoặc Phương án A nếu đã dọn thêm SSD để chạy VM Win 11 ARM64 với [send-to-splunk-hec.ps1](./configs/windows/send-to-splunk-hec.ps1). | Cập nhật `configs/splunk/inputs.conf`, ghi lỗi thực tế và cách sửa vào [docs/troubleshooting.md](./docs/troubleshooting.md), chụp ảnh log đổ vào index. |
+| 3 | `Visualizations`, `Leveraging Lookups and Subsearches`, `Scheduling Reports and Alerts`. Xem thêm room free về Windows Event Logs và Wireshark trên TryHackMe. | Chạy hoặc phân tích kịch bản `T1059.001` (Encoded PowerShell) và `T1053.005` (Scheduled Task). Dựng 1 dashboard, 2 alert, 1 CSV lookup. | Viết `incident-reports/IR-001-encoded-powershell.md` theo `TEMPLATE.md`, lưu ảnh dashboard/alert (đã che thông tin riêng), kiểm thử rule trong `rules/sigma/`. |
+| 4 | Đọc email header phishing (`SPF/DKIM/DMARC`) và PCAP cơ bản bằng Wireshark. Mở tài khoản Microsoft Learn bằng email cá nhân và xác minh `Student - Verified`. | Phân tích kịch bản `T1110.001` (brute-force SSH hoặc Windows). Tìm xem hành vi hợp lệ nào gây false positive và thử lọc nhiễu. | Viết `IR-002` (`T1053.005`) và `IR-003` (`T1110.001`), chỉnh phần tuning trong `queries/spl/detections.spl`, cập nhật bảng [incident-reports/README.md](./incident-reports/README.md). |
 
-*(Ghi chú: Đến cuối Tuần 4, nếu gấp hạn OJT bạn đã có thể nộp CV kèm link repo + ghi `Microsoft SC-200 (In Progress)`.)*
+Nếu hạn nộp CV OJT gấp, hết tuần 4 đã có thể gửi hồ sơ kèm link repo này và ghi `Microsoft SC-200 (In Progress)`.
 
----
+## Tuần 5 đến tuần 12 (`Microsoft SC-200`)
 
-## Chặng 2 — Tuần 5 đến Tuần 12: `Microsoft SC-200`
-
-| Tuần | Học gì (SC-200 & DFIR) | Thực hành Lab | File cần commit lên GitHub |
+| Tuần | Nội dung học | Thực hành | Cập nhật GitHub |
 | :---: | :--- | :--- | :--- |
-| **5** | • Luyện **KQL** mỗi ngày trên **Kusto Playground** & game **KC7 Cyber** (`where, project, extend, summarize, join, bin, mv-expand`) | Dịch toàn bộ 3 kịch bản từ `SPL` sang `KQL` (`SecurityEvent`, `DeviceProcessEvents`, `Syslog`) | • Hoàn thiện comment so sánh SPL ↔ KQL trong `queries/kql/detections.kql` |
-| **6–7** | • MS Learn `SC-200` — **Respond to security incidents (35–40%)**: Defender XDR (Endpoint, Identity, O365, Cloud Apps, Security Copilot) | Làm hết sandbox miễn phí tích hợp trong MS Learn + 2 lab **CyberDefenders** free (PCAP / Volatility) | • Tạo `IR-004` (triage PCAP hoặc Defender scenario) |
-| **8–9** | • MS Learn `SC-200` — **Manage a SOC environment (40–45% — nặng nhất)**: Sentinel, Data Connectors, Analytics Rules, RBAC, Logic Apps | Theo [docs/sentinel-lab.md](./docs/sentinel-lab.md): mở **Azure Free Account ($200 credit/30 ngày)**, **đặt Budget Alert ngay**, dựng thử Sentinel + 2 rule + 1 playbook *(xoá resource sau khi chụp ảnh)* | • Cập nhật kết quả thực hành vào `docs/sentinel-lab.md` + ảnh chụp Analytics Rule/Playbook |
-| **10** | • MS Learn `SC-200` — **Threat Hunting (20–25%)**: Advanced Hunting, Sentinel Graph, hunting notebooks, KQL data lake jobs; học chắc bảng **RBAC** | Viết thêm 2–3 hunting query (tìm *persistence / credential dumping*) | • Hoàn thiện `queries/kql/hunting.kql` |
-| **11** | • Luyện đề tình huống (**Tutorials Dojo / MeasureUp**)<br>• Luyện **tra cứu nhanh Microsoft Learn** *(đề mở sách nhưng 120 phút / 40–60 câu)* | Làm full mock test, note các câu sai để vá lỗ hổng | • Rà soát toàn bộ repo: sửa chính tả, kiểm tra không lộ token/IP riêng/file `.log`/`.evtx` |
-| **12** | • Kiểm tra **`Student - Verified`** trên Microsoft Learn → **đặt & thi `SC-200` (≥ 700/1000)** | Chuẩn bị **bài nói 90 giây** về lab: *kiến trúc → 1 vụ tấn công → query bắt lỗi → lọc False Positive → kết quả* | • Cập nhật badge `SC-200` vào `README.md`, **Pin repo** trên trang GitHub `Titananh` & gắn link vào **CV tiếng Anh 1 trang A4** |
+| 5 | Luyện KQL mỗi ngày trên Kusto Playground và KC7 Cyber (`where`, `project`, `extend`, `summarize`, `join`, `bin`, `mv-expand`). | Dịch 3 kịch bản từ SPL sang KQL (`SecurityEvent`, `DeviceProcessEvents`, `Syslog`). | Bổ sung ghi chú đối chiếu SPL với KQL trong `queries/kql/detections.kql`. |
+| 6 đến 7 | MS Learn `SC-200`, phần Respond to security incidents (35% đến 40%): Defender XDR (Endpoint, Identity, O365, Cloud Apps, Security Copilot). | Hoàn thành sandbox có sẵn trên MS Learn và 2 lab PCAP hoặc Volatility miễn phí trên CyberDefenders. | Viết `IR-004` cho bài triage PCAP hoặc Defender. |
+| 8 đến 9 | MS Learn `SC-200`, phần Manage a security operations environment (40% đến 45%): Sentinel, Data Connectors, Analytics Rules, RBAC, Logic Apps. | Theo [docs/sentinel-lab.md](./docs/sentinel-lab.md): mở Azure Free Account ($200 credit/30 ngày), đặt Budget Alert trước, thử tạo Sentinel, 2 rule và 1 playbook, xong xóa resource group. | Ghi kết quả test vào `docs/sentinel-lab.md`, thêm ảnh đã che subscription/email vào `screenshots/`. |
+| 10 | MS Learn `SC-200`, phần Perform threat hunting (20% đến 25%): Advanced Hunting, Sentinel Graph, hunting notebooks, KQL data lake jobs, bảng phân quyền RBAC. | Tự viết thêm 2 đến 3 hunting query về persistence hoặc credential dumping. | Cập nhật `queries/kql/hunting.kql`. |
+| 11 | Làm đề tình huống (Tutorials Dojo hoặc MeasureUp) và tập tra cứu nhanh Microsoft Learn (thi mở sách nhưng chỉ có 120 phút cho 40 đến 60 câu). | Chữa kỹ các câu làm sai, ghi chú lại bảng log và vai trò RBAC hay nhầm. | Soát lại toàn bộ repo, kiểm tra chính tả và chắc chắn không lọt token, IP riêng hay file `.log`/`.evtx`. |
+| 12 | Kiểm tra trạng thái `Student - Verified` trên Microsoft Learn rồi đăng ký thi `SC-200` (cần đạt từ 700/1000). | Tập kể lại trong 90 giây về kiến trúc lab, 1 kịch bản điều tra, câu query phát hiện và cách giảm false positive. | Cập nhật kết quả `SC-200` ở `README.md`, pin repo trên trang cá nhân GitHub và gắn link vào CV tiếng Anh 1 trang. |

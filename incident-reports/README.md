@@ -1,10 +1,10 @@
-# Incident Reports
+# Incident reports
 
-Completed investigations from the SOC Home Lab. Each report follows [TEMPLATE.md](./TEMPLATE.md) (focusing on **analyst reasoning, pivot workflow, false-positive tuning, and remediation** rather than raw setup logs).
+Write-ups from the SOC home lab using [TEMPLATE.md](./TEMPLATE.md). None have been executed yet; rows flip to completed only after the underlying test runs and screenshots are captured.
 
-| ID | Date | Scenario | Source Mode | MITRE ATT&CK | Verdict | Status |
+| ID | Date | Scenario | Data source | MITRE ATT&CK | Verdict | Status |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| `IR-001` | TBD | Encoded PowerShell Execution | Win11 ARM64 VM / Dataset | `T1059.001` | Pending | Planned |
-| `IR-002` | TBD | Scheduled Task Persistence | Win11 ARM64 VM / Dataset | `T1053.005` | Pending | Planned |
-| `IR-003` | TBD | SSH / Windows Failed Logon Brute-Force | Lab / Dataset | `T1110.001` | Pending | Planned |
-| `IR-004` | TBD | PCAP / Defender XDR Triage Scenario | CyberDefenders / MS Learn | TBD | Pending | Planned |
+| `IR-001` | TBD | Encoded PowerShell execution | Public dataset or Win11 ARM64 VM | `T1059.001` | Pending | Planned |
+| `IR-002` | TBD | Scheduled task persistence | Public dataset or Win11 ARM64 VM | `T1053.005` | Pending | Planned |
+| `IR-003` | TBD | SSH or Windows failed logon brute-force | Sample log or lab | `T1110.001` | Pending | Planned |
+| `IR-004` | TBD | PCAP or Defender XDR triage | CyberDefenders or MS Learn | TBD | Pending | Planned |

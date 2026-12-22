@@ -1,28 +1,25 @@
-# Troubleshooting Log ("Messy Bits")
+# Troubleshooting log
 
-Hiring managers value candidates who hit real lab obstacles, inspect logs, and solve them instead of pretending everything worked on the first try. Record each issue concisely here.
+Short notes on setup problems hit during the lab, what caused them, and how they were fixed.
 
----
+## Issue 001: Splunk Universal Forwarder on Windows 11 ARM64
 
-## Issue 001 — Windows 11 ARM64 + Splunk Universal Forwarder (`WinEventLog://` Limitation)
+Environment: Apple Silicon Mac (`arm64`), VMware Fusion, Windows 11 ARM64 guest.
 
-- **Environment:** Apple Silicon Mac (`arm64`), VMware Fusion, Windows 11 ARM64 guest
-- **Problem:** Splunk does not ship a native Windows ARM64 Universal Forwarder installer. Running the x64 forwarder under Windows emulation does not officially support kernel-mode components or `WinEventLog://` collection and the Splunk Add-on for Microsoft Windows.
-- **Decision / Workaround:**
-  1. Enable **native ARM64 Sysmon** (Windows 11 Optional Feature or `Sysmon64a.exe`).
-  2. Ship Security & Sysmon events as structured JSON over **Splunk HTTP Event Collector (HEC)** via `configs/windows/send-to-splunk-hec.ps1` (with SSL verification enabled or lab-only switch clearly scoped).
-- **Status:** Documented design workaround *(update with verification notes once VM test runs)*.
+Problem: Splunk does not provide a native Windows ARM64 Universal Forwarder installer. Under x64 emulation, kernel-mode drivers, `WinEventLog://` inputs, and the Splunk Add-on for Microsoft Windows are not officially supported.
 
----
+Workaround: Enable native ARM64 Sysmon (built-in Windows 11 optional feature or `Sysmon64a.exe`), then push selected Security and Sysmon events as JSON to Splunk HEC using `configs/windows/send-to-splunk-hec.ps1`. Keep TLS on where possible, or use `-UseHttp` only inside an isolated host-only lab network.
 
-## Issue Template (Copy Below for Real Errors You Hit)
+Status: Documented ahead of VM testing; update with real test output once Option A runs.
+
+## Blank entry template
 
 ```markdown
-## Issue XXX — [Short Title]
+## Issue XXX: Short title
 
-- **Environment:**
-- **Symptom / Error Message:**
-- **Root Cause:**
-- **Fix Applied:**
-- **Lesson Learned:**
+Environment:
+Error or symptom:
+Root cause:
+Fix:
+Takeaway:
 ```

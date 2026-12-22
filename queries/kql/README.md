@@ -1,32 +1,33 @@
-# Microsoft KQL Cheatsheet (`SC-200`)
+# Microsoft KQL cheatsheet
 
-Quick reference for Kusto Query Language used in **Microsoft Sentinel** and **Microsoft Defender XDR Advanced Hunting**.
+Working notes for Kusto Query Language in Microsoft Sentinel and Microsoft Defender XDR Advanced Hunting (`SC-200`).
 
-## 1. Core Operators
+## Operators and SPL equivalents
 
-| Operator | Purpose | SPL Mental Equivalent |
+| KQL operator | What it does | Closest SPL command |
 | :--- | :--- | :--- |
-| `where` | Filter rows | Search terms / `where` |
-| `project` | Keep/rename specific columns | `table` / `rename` |
-| `extend` | Create calculated column | `eval` |
-| `summarize` | Aggregate (`count()`, `dcount()`, `make_set()`) | `stats` |
-| `sort by` / `order by` | Sort ascending/descending (`desc`) | `sort` |
-| `top N by` | Return top N rows | `top` / `sort + head` |
-| `distinct` | Unique values | `dedup` |
-| `join` | Correlate two tables (`inner`, `leftouter`, `leftanti`) | `join` / `lookup` |
-| `mv-expand` | Expand array/JSON element into rows | `mvexpand` |
-| `bin(TimeGenerated, 5m)` | Bucket timestamps into intervals | `bin _time span=5m` |
+| `where` | Filters rows | Search terms or `where` |
+| `project` | Keeps or renames columns | `table` / `rename` |
+| `extend` | Adds a calculated column | `eval` |
+| `summarize` | Aggregates (`count()`, `dcount()`, `make_set()`) | `stats` |
+| `sort by` / `order by` | Sorts ascending or descending (`desc`) | `sort` |
+| `top N by` | Returns the top N rows | `top` / `sort` with `head` |
+| `distinct` | Keeps unique values | `dedup` |
+| `join` | Combines two tables (`inner`, `leftouter`, `leftanti`) | `join` / `lookup` |
+| `mv-expand` | Splits an array or JSON list into rows | `mvexpand` |
+| `bin(TimeGenerated, 5m)` | Groups timestamps into fixed windows | `bin _time span=5m` |
 
-## 2. Common Tables in `SC-200`
+## Tables that come up often in `SC-200`
 
-- **Sentinel (Log Analytics):** `SecurityEvent`, `SigninLogs`, `AuditLogs`, `AzureActivity`, `Syslog`, `CommonSecurityLog`, `SecurityAlert`, `SecurityIncident`, `BehaviorAnalytics`, `IdentityInfo`
-- **Defender XDR (Advanced Hunting):** `DeviceProcessEvents`, `DeviceNetworkEvents`, `DeviceFileEvents`, `DeviceLogonEvents`, `DeviceRegistryEvents`, `EmailEvents`, `IdentityLogonEvents`
+Sentinel (Log Analytics): `SecurityEvent`, `SigninLogs`, `AuditLogs`, `AzureActivity`, `Syslog`, `CommonSecurityLog`, `SecurityAlert`, `SecurityIncident`, `BehaviorAnalytics`, `IdentityInfo`.
 
-## 3. Exam Tip
+Defender XDR (Advanced Hunting): `DeviceProcessEvents`, `DeviceNetworkEvents`, `DeviceFileEvents`, `DeviceLogonEvents`, `DeviceRegistryEvents`, `EmailEvents`, `IdentityLogonEvents`.
 
-During `SC-200`, Microsoft Learn is accessible live inside the exam interface. Practice fast keyword lookups for exact table schemas, RBAC roles, and connector requirements rather than memorizing every column name.
+## Exam note
 
-## 4. Files in This Folder
+Microsoft Learn stays open inside the `SC-200` exam interface. Practice looking up table schemas, RBAC roles, and connector requirements quickly rather than memorizing every column name.
 
-- [detections.kql](./detections.kql) — Scheduled/automated Analytics Rule equivalents of `queries/spl/detections.spl`.
-- [hunting.kql](./hunting.kql) — Proactive Threat Hunting queries (run manually to spot anomalies & rare patterns).
+## Queries
+
+- [detections.kql](./detections.kql): scheduled Analytics Rule equivalents of `queries/spl/detections.spl`.
+- [hunting.kql](./hunting.kql): manual threat hunting queries kept separate from alerting rules.

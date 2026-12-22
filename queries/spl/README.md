@@ -1,10 +1,10 @@
-# Splunk SPL Cheatsheet (`SPLK-1001`)
+# Splunk SPL cheatsheet
 
-Quick reference for the core exam domains (Search, Fields, Pipeline, Transforming Commands, Lookups, Alerts).
+Working notes for the main `SPLK-1001` topics: basic search, fields, pipeline commands, statistical transforms, lookups, and alerts.
 
-## 1. Search Optimization Order (Best Practice)
+## Filter before the first pipe
 
-Filter as narrowly as possible **before** the first pipe `|`:
+Keep `index`, `sourcetype`, key terms, and time bounds before the first `|` so Splunk reads fewer events off disk:
 
 ```spl
 index=windows sourcetype=XmlWinEventLog:Security EventCode=4625 earliest=-24h
@@ -13,27 +13,27 @@ index=windows sourcetype=XmlWinEventLog:Security EventCode=4625 earliest=-24h
 | sort - count
 ```
 
-## 2. Syntax Rules Frequently Tested
+## Syntax details worth remembering
 
-- Boolean operators **`AND`**, **`OR`**, **`NOT`** must be **UPPERCASE**.
-- `=` field **names** are case-sensitive; field **values** are generally case-insensitive.
-- Default order of precedence: `NOT` → `OR` → `AND` (always group with parentheses `(A OR B) AND C`).
-- `index`, `host`, `source`, `sourcetype`, and `_time` are default fields.
+- `AND`, `OR`, and `NOT` must be uppercase.
+- Field names are case-sensitive; searched field values are generally case-insensitive.
+- Precedence is `NOT`, then `OR`, then `AND`. Group mixed conditions with parentheses like `(A OR B) AND C`.
+- Default fields available on events include `index`, `host`, `source`, `sourcetype`, and `_time`.
 
-## 3. Core Pipeline Commands
+## Core commands
 
-| Command | Purpose | Common Trap |
+| Command | What it does | Gotcha |
 | :--- | :--- | :--- |
-| `fields` | Include (`fields a, b`) or exclude (`fields - a`) fields | Improves performance when used early |
-| `table` | Format output as columns | Only shows listed fields (removes others) |
-| `rename` | Rename a field (`rename src as source_ip`) | Old field name is unavailable after rename |
-| `dedup` | Remove duplicate events based on field(s) | Keeps the most recent event by default |
-| `sort` | Sort ascending (`sort field`) or descending (`sort - field`) | Limit with `sort 10 - count` |
-| `top` | Most frequent values | Defaults to **10** rows; adds `count` & `percent` |
-| `rare` | Least frequent values | Defaults to **10** rows; adds `count` & `percent` |
-| `stats` | Aggregate metrics (`count`, `dc`, `sum`, `avg`, `values`) | Use `by` clause to group (`stats count by user`) |
-| `lookup` / `inputlookup` | Enrich events using CSV lookup definitions | Case-sensitive match by default unless configured |
+| `fields` | Keeps (`fields a, b`) or drops (`fields - a`) fields | Put it early to speed up searches |
+| `table` | Prints listed columns | Drops every field not listed |
+| `rename` | Renames a field (`rename src as source_ip`) | Old name stops working downstream |
+| `dedup` | Removes duplicate rows for chosen field(s) | Keeps the newest event by default |
+| `sort` | Sorts ascending (`sort f`) or descending (`sort - f`) | Pass a limit like `sort 10 - count` |
+| `top` | Shows the most common values | Returns 10 rows by default with `count` and `percent` |
+| `rare` | Shows the least common values | Returns 10 rows by default with `count` and `percent` |
+| `stats` | Aggregates (`count`, `dc`, `sum`, `avg`, `values`) | Group with `by`, e.g. `stats count by user` |
+| `lookup` / `inputlookup` | Enriches events from a CSV lookup | Matching is case-sensitive unless configured otherwise |
 
-## 4. Files in This Folder
+## Queries
 
-- [detections.spl](./detections.spl) — Starter SOC detection queries (adapt `index=`, `sourcetype=`, and field names to match your Splunk TA/lab).
+See [detections.spl](./detections.spl). Adjust `index`, `sourcetype`, and field names to match your ingestion method (HEC JSON vs Windows add-on).

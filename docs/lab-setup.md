@@ -1,58 +1,49 @@
-# SOC Home Lab Setup Guide (Apple Silicon Mac)
+# Lab setup on Apple Silicon Mac
 
-Tailored for an **Apple Silicon (`arm64`) Mac** with **16 GB RAM**, **~40 GiB free SSD**, and **VMware Fusion** already installed.
+Notes for running this lab on an `arm64` Mac with 16 GB RAM, about 40 GiB of free SSD space, and VMware Fusion installed.
 
-> **Important hardware constraints (checked 2026):**
-> 1. **Splunk Enterprise** ships a **native ARM macOS `.dmg`/`.tgz` installer** (seen in `10.9.0.3`, lightest disk footprint — preferred). The official Docker image (`splunk/splunk`) remains `linux/amd64` only.
-> 2. **Splunk Universal Forwarder** has no native Windows ARM64 installer, and x64 emulation does not officially support `WinEventLog://` collection. Use the **PowerShell → Splunk HEC** shipper in `configs/windows/send-to-splunk-hec.ps1` (or public datasets).
-> 3. With **~40 GiB free disk**, avoid running 3 heavy VMs at once — pick **Option A** or **Option B** below.
+Two constraints shaped the setup:
 
----
+1. Splunk Enterprise `10.9.0.3` provides a native ARM macOS installer (`.dmg` and `.tgz`), which uses far less disk than a Linux VM. The official `splunk/splunk` Docker image is still `linux/amd64` only.
+2. Splunk Universal Forwarder does not ship a native Windows ARM64 installer, and x64 emulation does not officially support `WinEventLog://` collection. When running a Windows 11 ARM64 VM, use [send-to-splunk-hec.ps1](../configs/windows/send-to-splunk-hec.ps1) to forward selected events as JSON over HEC instead.
 
-## Option A — Native Splunk on Mac + 1 Windows 11 ARM64 VM *(Best if you clear ~10–15 GB more)*
+Because free disk sits near 40 GiB, start with Option B below and only move to Option A once there is room for a 20 to 25 GB VM.
 
-1. **Splunk Enterprise (native ARM macOS `.dmg`, ~2–3 GB disk):**
-   - Download the **ARM macOS `.dmg`** from Splunk Enterprise Free/Trial (`10.9.x` — 500 MB/day trial, convertible to perpetual Free license after 60 days).
-   - Start Splunk:
-     ```bash
-     sudo /Applications/Splunk/bin/splunk start --accept-license
-     ```
-   - Open `http://localhost:8000`
-   - Create indexes: `windows`, `sysmon`, `linux`
-   - Enable **HTTP Event Collector (HEC)**: *Settings → Data Inputs → HTTP Event Collector → Global Settings → All Tokens: Enabled* (note port `8088`). Create a token scoped to `windows` & `sysmon` (never commit the real token to GitHub!).
-2. **Windows 11 ARM64 VM (VMware Fusion, 4 GB RAM, Host-Only/NAT, ~20–25 GB disk):**
-   - Install **Sysmon natively** (preferred on Windows 11):
-     ```powershell
-     Enable-WindowsOptionalFeature -Online -FeatureName Sysmon
-     # Restart VM if prompted, then apply SwiftOnSecurity XML config:
-     sysmon -c C:\Tools\sysmonconfig-export.xml
-     ```
-     *(If using standalone Sysinternals on an older build, download the native ARM64 binary **`Sysmon64a.exe`**, not x64 `Sysmon64.exe`.)*
-   - Run [configs/windows/send-to-splunk-hec.ps1](../configs/windows/send-to-splunk-hec.ps1) with your Mac host-only IP and local HEC token to forward recent Security (`4625`, `4698`) and Sysmon (`1`, `3`, `11`, `22`) events as JSON.
-   - *(Tip: Take a VM snapshot **before** running Atomic Red Team tests so you can revert cleanly.)*
-3. **Optional Linux telemetry:** Generate or inspect Linux `auth.log` samples directly, or run a tiny temporary Ubuntu Server ARM64 VM (~5 GB) only after finishing Windows tests.
+## Option B: native Splunk and public datasets (default)
 
----
+1. Download the ARM macOS `.dmg` installer for Splunk Enterprise Free/Trial (`10.9.x`, 500 MB/day trial that converts to the perpetual Free license after 60 days).
+2. Start Splunk from Terminal:
+   ```bash
+   sudo /Applications/Splunk/bin/splunk start --accept-license
+   ```
+3. Open `http://localhost:8000` and create separate indexes named `windows`, `sysmon`, and `linux`.
+4. Download public attack logs to practice queries without running extra VMs, for example Splunk Boss of the SOC (BOTS v3), OTRF Security Datasets, or EVTX-ATTACK-SAMPLES converted to JSON.
+5. Note in each incident report whether the events came from a public replay dataset or a live VM.
 
-## Option B — Ultra-Lean Lab *(Zero VM bloat if disk stays ~40 GiB free)*
+## Option A: native Splunk and one Windows 11 ARM64 VM (later)
 
-1. Install **Splunk Enterprise native macOS** (same step 1 above, ~2–3 GB).
-2. Ingest **real public attack datasets** instead of keeping a 25 GB Windows VM:
-   - **Splunk Boss of the SOC (BOTS v3)** sample logs
-   - **OTRF Security Datasets** / **EVTX-ATTACK-SAMPLES** (converted to JSON)
-3. Still write your own **SPL → Sigma → KQL** detections, test **False Positive tuning**, and document full investigations in `incident-reports/`. *(Be transparent in the report: state clearly whether logs came from your live VM or a public replay dataset.)*
+Use this option after freeing another 10 to 15 GB of disk space.
 
----
+1. Keep Splunk Enterprise running natively on macOS (same steps as above). Enable HTTP Event Collector under Settings, Data Inputs, HTTP Event Collector, Global Settings, All Tokens Enabled (port `8088`). Create a token scoped to `windows` and `sysmon`, and keep the token out of Git.
+2. Create a Windows 11 ARM64 VM in VMware Fusion (4 GB RAM, Host-Only or NAT network, around 20 to 25 GB disk).
+3. Enable Sysmon natively in an elevated PowerShell prompt:
+   ```powershell
+   Enable-WindowsOptionalFeature -Online -FeatureName Sysmon
+   # Restart if prompted, then apply a SwiftOnSecurity XML config:
+   sysmon -c C:\Tools\sysmonconfig-export.xml
+   ```
+   On older builds that need standalone Sysinternals, download `Sysmon64a.exe` (ARM64) rather than `Sysmon64.exe` (x64).
+4. Take a clean VM snapshot before running any Atomic Red Team tests.
+5. Run [configs/windows/send-to-splunk-hec.ps1](../configs/windows/send-to-splunk-hec.ps1) with your Mac host-only IP and local HEC token to send recent Security (`4624`, `4625`, `4698`, `4720`) and Sysmon (`1`, `3`, `10`, `11`, `22`) events into Splunk.
+6. For Linux `auth.log` or `auditd` testing, either inspect sample log files or run a small temporary Ubuntu Server ARM64 VM (~5 GB) after finishing the Windows tests.
 
-## Optional: Splunk via Docker (`linux/amd64` + Rosetta 2)
+## Optional: Docker (`linux/amd64`)
 
-If you later install **Docker Desktop** or **OrbStack** and have extra disk space, use [configs/splunk/docker-compose.yml](../configs/splunk/docker-compose.yml). Expect slower first-time startup (~5–10 min) under `linux/amd64` emulation.
+If Docker Desktop or OrbStack is installed later with spare disk space, [configs/splunk/docker-compose.yml](../configs/splunk/docker-compose.yml) sets `platform: linux/amd64` and `SPLUNK_GENERAL_TERMS`. Expect first boot to take 5 to 10 minutes under emulation.
 
----
+## Setup checks
 
-## Verification Checklist
-
-- [ ] Events appear under `index=windows` / `index=sysmon` / `index=linux`
-- [ ] Capture sanitized screenshot of telemetry arriving in Splunk (`screenshots/`)
-- [ ] Log any setup bugs & fixes in [troubleshooting.md](./troubleshooting.md)
-- [ ] Confirm `git status` shows **no** `.evtx`, `.log`, `.pcap`, tokens, or real passwords
+- [ ] Events show up in `index=windows`, `index=sysmon`, and `index=linux`
+- [ ] One redacted screenshot of incoming logs is saved in `screenshots/`
+- [ ] Any errors and fixes are recorded in [troubleshooting.md](./troubleshooting.md)
+- [ ] `git status` contains no `.evtx`, `.log`, `.pcap`, tokens, or passwords

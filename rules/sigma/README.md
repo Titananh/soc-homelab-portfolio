@@ -1,8 +1,8 @@
-# Sigma Rules
+# Sigma rules
 
-Vendor-neutral detection rules written in **Sigma YAML** so the same logic translates cleanly into **Splunk SPL**, **Microsoft Sentinel / Defender KQL**, **Wazuh**, or **Elastic**.
+Vendor-neutral rules in Sigma YAML format so one detection idea translates cleanly into Splunk SPL, Microsoft Sentinel or Defender KQL, Wazuh, and Elastic.
 
-Every rule stays `status: experimental` until tested against live/replayed telemetry in this lab (with false positives documented).
+Rules stay at `status: experimental` until tested against real or replayed logs here with false positives recorded.
 
 | File | MITRE ATT&CK | Status |
 | :--- | :--- | :--- |

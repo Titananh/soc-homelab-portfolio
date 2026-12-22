@@ -1,21 +1,20 @@
-# Ubuntu ARM64 Logging Notes (Optional)
+# Ubuntu ARM64 logging notes
 
-Keep the Mac SSD lean by running Ubuntu Server ARM64 only when testing Linux detections (`T1110.001` SSH brute-force, `auditd` privilege changes), then snapshot/remove if space is tight.
+Only run an Ubuntu Server ARM64 VM when testing Linux detections such as `T1110.001` (SSH brute-force) or `auditd` rule changes, then snapshot or remove it if disk space is tight.
 
-## Key Log Files
+## Common log files
 
-- `/var/log/auth.log` — SSH logins, `sudo` usage, failed passwords
-- `/var/log/syslog` — System events & service errors
-- `/var/log/audit/audit.log` — Detailed syscall / file integrity / command execution (requires `auditd`)
+- `/var/log/auth.log`: SSH logins, `sudo` commands, and failed passwords
+- `/var/log/syslog`: general system and service events
+- `/var/log/audit/audit.log`: syscall, file, and command audit records (after installing `auditd`)
 
-## Minimal `auditd` Setup
+## Enable `auditd`
 
 ```bash
 sudo apt update && sudo apt install -y auditd
 sudo systemctl enable --now auditd
 ```
 
-## Forwarding Options
+## Getting logs into Splunk
 
-1. Ship `/var/log/auth.log` lines as JSON to Splunk HEC (`:8088`) using a short Python/curl script (works on ARM64 with zero x64 emulation).
-2. Or export sanitized sample excerpts for replay inside Splunk (`index=linux`, `sourcetype=linux_secure`).
+Send lines from `/var/log/auth.log` as JSON to Splunk HEC (`:8088`) with a small Python or `curl` script (avoids x64 emulation), or copy sanitized excerpts for replay under `index=linux` and `sourcetype=linux_secure`.
