@@ -11,36 +11,33 @@ Hands-on **Blue Team / Security Operations (SOC)** home lab, detection rules (`S
 
 ## Lab Architecture (Apple Silicon Mac · 16 GB RAM)
 
-Designed to stay lean on a **40 GiB free SSD** budget (**native ARM macOS Splunk Enterprise `.dmg`**, or optional `linux/amd64` Docker container, paired with **VMware Fusion** for ARM64 guest VMs):
+Designed to stay lean on a **~40 GiB free SSD** budget (**native ARM macOS Splunk Enterprise `10.9.x` `.dmg`** + **public attack datasets first**; VMware Fusion guest VMs are optional once extra disk space is free):
 
 ```mermaid
 flowchart LR
-    subgraph Guest["VMware Fusion (Host-Only / NAT Lab)"]
-        WIN["Windows 11 ARM64\nSysmon (native / Sysmon64a)"]
-        LNX["Ubuntu ARM64 (optional)\nauth.log / auditd"]
-        ART["Atomic Red Team\n(Controlled MITRE Tests)"]
-        ART --> WIN
-        ART --> LNX
+    subgraph Input["Telemetry Sources"]
+        DATA["Public Attack Datasets\n(BOTS v3 / OTRF / EVTX JSON)\n[Primary - Lean]"]
+        VM["VMware Fusion (Optional)\nWin 11 ARM64 + Sysmon\n[Later, when SSD free > 60 GB]"]
     end
 
     subgraph Host["macOS Apple Silicon Host"]
-        SIEM["Splunk Enterprise (Free / Trial)\nWeb UI :8000 | HEC :8088"]
-        SIGMA["Detection Logic\nSPL + Sigma + KQL"]
+        SIEM["Splunk Enterprise 10.9.x\nNative ARM .dmg\nWeb UI :8000 | HEC :8088"]
+        LOGIC["Detection Logic\nSPL + Sigma + KQL\n& Incident Reports"]
     end
 
-    subgraph Cloud["SC-200 Lab (Weeks 5-10)"]
-        SENT["Microsoft Sentinel\n(Azure Free Credit + Budget Alert)"]
+    subgraph Cloud["SC-200 Cloud Lab (Weeks 5-10)"]
         DEF["Defender XDR Sandboxes\n(Microsoft Learn)"]
+        SENT["Microsoft Sentinel\n(Azure Free Credit + Budget Alert)"]
     end
 
-    WIN -- "PowerShell -> Splunk HEC (JSON)" --> SIEM
-    LNX -- "Universal Forwarder / HEC" --> SIEM
-    SIEM --> SIGMA
-    SIGMA -- "Translate & Validate" --> SENT
+    DATA --> SIEM
+    VM -. "PowerShell -> HEC JSON" .-> SIEM
+    SIEM --> LOGIC
+    LOGIC --> SENT
     DEF --> SENT
 ```
 
-> **Why Splunk HEC for Windows 11 ARM64?** As of 2026, Splunk Universal Forwarder has no native Windows ARM64 installer, and x64 emulation does not officially support `WinEventLog://` collection. Shipping selected events over HEC via PowerShell (or loading public JSON/EVTX datasets) avoids broken kernel-mode emulation. Details in [docs/troubleshooting.md](./docs/troubleshooting.md).
+> **Note:** On the diagram, **solid arrows** show the lean default path (zero heavy VM required). The **dashed arrow** (`VMware Fusion · Win 11 ARM64`) is optional for later live simulations using PowerShell → Splunk HEC (since Splunk Universal Forwarder has no native Windows ARM64 installer and x64 emulation does not officially support `WinEventLog://` collection — details in [docs/troubleshooting.md](./docs/troubleshooting.md)).
 
 ## Repository Structure
 
