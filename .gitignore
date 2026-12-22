@@ -1,0 +1,33 @@
+# OS & editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Secrets & local configs
+.env
+.env.*
+*.pem
+*.key
+*.token
+credentials.json
+
+# Virtual machines & heavy artifacts
+*.iso
+*.ova
+*.ovf
+*.vmdk
+*.vdi
+*.vhdx
+*.qcow2
+
+# Raw logs & packet captures (keep only sanitized samples if needed)
+*.log
+*.evtx
+*.pcap
+*.pcapng
+*.dmp
+*.raw
+*.mem
+*.zip
+*.tar.gz
