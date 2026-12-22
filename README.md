@@ -1,54 +1,77 @@
 # SOC Home Lab Portfolio
 
-Hands-on **Blue Team / Security Operations (SOC)** lab, detection queries, and incident reports built while preparing for:
+Hands-on **Blue Team / Security Operations (SOC)** home lab, detection rules (`SPL`, `KQL`, `Sigma`), and structured incident reports built on **Apple Silicon macOS** to support SOC internship readiness and **Microsoft `SC-200`** preparation.
 
-- **Splunk Core Certified User (`SPLK-1001`)** — *In Progress*
-- **Microsoft Security Operations Analyst Associate (`SC-200`)** — *Planned*
+> **Status:** Active build (*template & lab setup phase*). No fabricated alerts, fake metrics, or placeholder screenshots are published here — every report, rule test, and screenshot is added only after it is executed and verified in the lab.
 
-> **Status:** Active build (no fabricated metrics or placeholder results). Lab artifacts, detection rules, screenshots, and incident reports will be added progressively as each lab is executed and verified.
+## Study Track (Budget-Focused)
+
+- **Splunk Free Learning Path + Home Lab (`SPL`):** *In Progress* (8 free modules on Splunk Education; `SPLK-1001` exam optional)
+- **Microsoft Security Operations Analyst Associate (`SC-200`):** *Planned* (KQL, Microsoft Defender XDR, Sentinel, Threat Hunting)
+
+## Lab Architecture (Apple Silicon Mac · 16 GB RAM)
+
+Designed to stay lean on a **40 GiB free SSD** budget (native macOS Splunk via Rosetta 2, or optional `linux/amd64` Docker container, paired with **VMware Fusion** for ARM64 guest VMs):
+
+```mermaid
+flowchart LR
+    subgraph Guest["VMware Fusion (Host-Only / NAT Lab)"]
+        WIN["Windows 11 ARM64\nSysmon (native / Sysmon64a)"]
+        LNX["Ubuntu ARM64 (optional)\nauth.log / auditd"]
+        ART["Atomic Red Team\n(Controlled MITRE Tests)"]
+        ART --> WIN
+        ART --> LNX
+    end
+
+    subgraph Host["macOS Apple Silicon Host"]
+        SIEM["Splunk Enterprise (Free / Trial)\nWeb UI :8000 | HEC :8088"]
+        SIGMA["Detection Logic\nSPL + Sigma + KQL"]
+    end
+
+    subgraph Cloud["SC-200 Lab (Weeks 5-10)"]
+        SENT["Microsoft Sentinel\n(Azure Free Credit + Budget Alert)"]
+        DEF["Defender XDR Sandboxes\n(Microsoft Learn)"]
+    end
+
+    WIN -- "PowerShell -> Splunk HEC (JSON)" --> SIEM
+    LNX -- "Universal Forwarder / HEC" --> SIEM
+    SIEM --> SIGMA
+    SIGMA -- "Translate & Validate" --> SENT
+    DEF --> SENT
+```
+
+> **Why Splunk HEC for Windows 11 ARM64?** As of 2026, Splunk Universal Forwarder has no native Windows ARM64 installer, and x64 emulation does not officially support `WinEventLog://` collection. Shipping selected events over HEC via PowerShell (or loading public JSON/EVTX datasets) avoids broken kernel-mode emulation. Details in [docs/troubleshooting.md](./docs/troubleshooting.md).
 
 ## Repository Structure
 
 ```text
 soc-homelab-portfolio/
-├── README.md                  # Portfolio overview
-├── ROADMAP.md                 # 12-week study & lab execution checklist (VI)
+├── README.md                  # Portfolio overview & architecture
+├── ROADMAP.md                 # 12-week study plan + weekly GitHub commits (VI)
+├── configs/
+│   ├── README.md              # Sanitized config notes
+│   ├── splunk/                # inputs.conf + optional ARM64 docker-compose.yml
+│   ├── windows/               # Win11 ARM64 -> Splunk HEC PowerShell shipper
+│   └── linux/                 # Ubuntu ARM64 logging notes
 ├── docs/
-│   └── lab-setup.md           # Local SOC lab architecture & setup steps
+│   ├── lab-setup.md           # Mac Apple Silicon setup guide (2 storage options)
+│   ├── troubleshooting.md     # Real issues hit & how they were resolved
+│   └── sentinel-lab.md        # SC-200 Azure Free Sentinel guide & teardown
+├── rules/
+│   └── sigma/                 # Vendor-neutral Sigma rules (mapped to MITRE)
 ├── queries/
-│   ├── spl/                   # Splunk SPL cheatsheet & starter detections
-│   └── kql/                   # Microsoft KQL cheatsheet & matching detections
+│   ├── spl/                   # Splunk SPL cheatsheet & detection queries
+│   └── kql/                   # Microsoft KQL cheatsheet, detections & hunting
 ├── incident-reports/
-│   ├── README.md              # Index of verified incident reports
-│   └── TEMPLATE.md            # Reusable SOC investigation report template
-└── screenshots/               # Dashboard, alert & triage evidence (sanitized)
+│   ├── README.md              # Investigation report index
+│   └── TEMPLATE.md            # Hypothesis -> Triage -> Tuning -> Remediation
+└── screenshots/               # Sanitized SIEM/dashboard/alert screenshots
 ```
 
-## Planned Lab Architecture
+## Incident Reports & Detection Index
 
-```text
-[Windows Endpoint VM]  ── Sysmon + Splunk Universal Forwarder ──┐
-                                                                ├──► [Splunk Enterprise (Free/Trial)]
-[Linux Endpoint VM]    ── auditd / auth.log + Forwarder ────────┘         │
-                                                                          ▼
-[Atomic Red Team]      ── Controlled MITRE ATT&CK Tests ──────► Alerts / Dashboards / Incident Reports
-                                                                          │
-                                                                          ▼
-                                                  [SPL → KQL Translations (Microsoft Sentinel / Defender XDR)]
-```
-
-## Focus Areas
-
-- **SIEM Search & Detection Engineering:** Writing clean SPL and KQL queries mapped to MITRE ATT&CK techniques.
-- **Alert Triage & Investigation:** Separating True Positives from False Positives, timeline reconstruction, and IOC enrichment.
-- **Incident Reporting:** Structured, concise reports covering root cause, scope, containment, and hardening recommendations.
-
-## Progress Snapshot
-
-- [ ] Week 1–4: `SPLK-1001` modules + Splunk Home Lab + 2–3 Incident Reports
-- [ ] Week 5–12: `SC-200` modules (KQL, Defender XDR, Sentinel, Threat Hunting) + KQL equivalents
-- [ ] Final CV polish & mock SOC technical interview prep
+See [incident-reports/README.md](./incident-reports/README.md) for current report status (`IR-001`–`IR-004`, planned).
 
 ## Safety & Ethics
 
-All simulations are executed strictly inside an isolated, host-only/NAT virtual lab owned by the author. Raw logs containing sensitive identifiers are excluded via `.gitignore`.
+All simulations run strictly inside an isolated lab network owned by the author. Raw `.evtx`, `.pcap`, `.log`, VM disks, credentials, and real tokens are excluded via `.gitignore`.

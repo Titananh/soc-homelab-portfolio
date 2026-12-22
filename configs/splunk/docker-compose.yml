@@ -1,0 +1,23 @@
+# Optional: Splunk Enterprise via Docker on Apple Silicon (requires Docker Desktop/OrbStack + Rosetta 2)
+# Copy .env.example or set SPLUNK_PASSWORD locally via environment variable — NEVER hardcode real passwords.
+
+services:
+  splunk:
+    image: splunk/splunk:latest
+    container_name: splunk-enterprise
+    platform: linux/amd64
+    environment:
+      SPLUNK_START_ARGS: "--accept-license"
+      SPLUNK_GENERAL_TERMS: "--accept-sgt-current-at-splunk-com"
+      SPLUNK_PASSWORD: "${SPLUNK_PASSWORD:?Set SPLUNK_PASSWORD in local .env}"
+    ports:
+      - "127.0.0.1:8000:8000"   # Web UI (bind localhost only)
+      - "8088:8088"             # HEC (restrict to VM host-only subnet in firewall)
+      - "9997:9997"             # Forwarder receiver
+    volumes:
+      - splunk-etc:/opt/splunk/etc
+      - splunk-var:/opt/splunk/var
+
+volumes:
+  splunk-etc:
+  splunk-var:

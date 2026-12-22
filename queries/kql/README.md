@@ -28,4 +28,5 @@ During `SC-200`, Microsoft Learn is accessible live inside the exam interface. P
 
 ## 4. Files in This Folder
 
-- [detections.kql](./detections.kql) — KQL equivalents of the SPL detections in `queries/spl/detections.spl`.
+- [detections.kql](./detections.kql) — Scheduled/automated Analytics Rule equivalents of `queries/spl/detections.spl`.
+- [hunting.kql](./hunting.kql) — Proactive Threat Hunting queries (run manually to spot anomalies & rare patterns).

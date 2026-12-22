@@ -1,0 +1,32 @@
+title: Suspicious Encoded PowerShell Execution (Home Lab Starter)
+id: 00000000-0000-4000-8000-000000001059
+status: experimental
+description: Detects PowerShell processes invoked with Base64-encoded command flags commonly used for obfuscation or defense evasion.
+author: Đỗ Tuấn Anh
+date: 2026-12-23
+references:
+  - https://attack.mitre.org/techniques/T1059/001/
+tags:
+  - attack.execution
+  - attack.t1059.001
+  - attack.defense_evasion
+  - attack.t1027
+logsource:
+  category: process_creation
+  product: windows
+detection:
+  selection_img:
+    Image|endswith:
+      - '\powershell.exe'
+      - '\pwsh.exe'
+  selection_flags:
+    CommandLine|contains:
+      - ' -enc '
+      - ' -encodedcommand '
+      - ' /enc '
+      - ' -e '
+  condition: selection_img and selection_flags
+falsepositives:
+  - Legitimate IT automation / deployment scripts passing Base64 parameters
+  - Software installers or configuration management agents running encoded helpers
+level: medium

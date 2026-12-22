@@ -1,7 +1,13 @@
 // Starter SOC Detection Queries (Microsoft KQL — Sentinel & Defender XDR)
-// KQL equivalents of queries/spl/detections.spl
+// KQL equivalents of queries/spl/detections.spl (see queries/kql/hunting.kql for proactive hunts)
 
-// 1. Windows Failed Logon Brute-Force (Sentinel SecurityEvent | Event ID 4625 | MITRE T1110.001)
+// ============================================================================
+// 1. Windows Failed Logon Brute-Force
+//    MITRE: T1110.001 (Password Guessing)
+//    Table: SecurityEvent (Microsoft Sentinel)
+//    False Positives: Mistyped passwords, stale cached credentials, misconfigured service accounts
+//    Tuning: Exclude trusted scanner IPs or adjust threshold/window
+// ============================================================================
 SecurityEvent
 | where TimeGenerated > ago(24h)
 | where EventID == 4625
@@ -9,7 +15,13 @@ SecurityEvent
 | where FailedAttempts >= 5
 | sort by FailedAttempts desc
 
-// 2. Suspicious Encoded PowerShell Execution (Defender XDR DeviceProcessEvents | MITRE T1059.001)
+// ============================================================================
+// 2. Suspicious Encoded PowerShell Execution
+//    MITRE: T1059.001 (PowerShell) / T1027 (Obfuscation)
+//    Table: DeviceProcessEvents (Microsoft Defender XDR)
+//    False Positives: Legitimate admin/deployment scripts passing Base64 flags
+//    Tuning: Baseline known InitiatingProcessFileName / signed automation accounts
+// ============================================================================
 DeviceProcessEvents
 | where Timestamp > ago(24h)
 | where FileName in~ ("powershell.exe", "pwsh.exe")
@@ -17,14 +29,26 @@ DeviceProcessEvents
 | project Timestamp, DeviceName, AccountName, InitiatingProcessFileName, FileName, ProcessCommandLine
 | sort by Timestamp desc
 
-// 3. Scheduled Task Creation Persistence (Sentinel SecurityEvent | Event ID 4698 | MITRE T1053.005)
+// ============================================================================
+// 3. Scheduled Task Creation Persistence
+//    MITRE: T1053.005 (Scheduled Task)
+//    Table: SecurityEvent (Microsoft Sentinel)
+//    False Positives: OS updates, browser updaters, backup jobs
+//    Tuning: Parse EventData XML to focus on tasks referencing Temp/AppData/PowerShell
+// ============================================================================
 SecurityEvent
 | where TimeGenerated > ago(24h)
 | where EventID == 4698
 | project TimeGenerated, Computer, Account, Activity, EventData
 | sort by TimeGenerated desc
 
-// 4. Linux SSH Brute-Force Attempts (Sentinel Syslog | MITRE T1110.001)
+// ============================================================================
+// 4. Linux SSH Brute-Force Attempts
+//    MITRE: T1110.001 (Password Guessing)
+//    Table: Syslog (Microsoft Sentinel)
+//    False Positives: Users retrying SSH keys/passwords, uptime probes
+//    Tuning: Correlate failed logins with subsequent "Accepted password" from the same SourceIP
+// ============================================================================
 Syslog
 | where TimeGenerated > ago(24h)
 | where SyslogMessage has "Failed password"

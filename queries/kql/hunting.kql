@@ -1,0 +1,30 @@
+// Starter Threat Hunting Queries (Microsoft KQL — Proactive Hunting)
+// Separate from automated Analytics Rules (detections.kql): run manually to uncover subtle anomalies.
+
+// 1. Rare Parent-Child Process Pairs Involving PowerShell (MITRE T1059.001)
+DeviceProcessEvents
+| where Timestamp > ago(7d)
+| where FileName in~ ("powershell.exe", "pwsh.exe")
+| summarize ExecCount = count(), SampleDevices = make_set(DeviceName, 5) by InitiatingProcessFileName, FileName
+| order by ExecCount asc
+
+// 2. Failed Logons Followed by Successful Logon from Same External IP (MITRE T1110.001)
+let Failed = SecurityEvent
+| where TimeGenerated > ago(24h) and EventID == 4625 and isnotempty(IpAddress)
+| summarize FailCount = count(), FirstFail = min(TimeGenerated), LastFail = max(TimeGenerated) by IpAddress, Account
+| where FailCount >= 5;
+let Success = SecurityEvent
+| where TimeGenerated > ago(24h) and EventID == 4624 and isnotempty(IpAddress)
+| project SuccessTime = TimeGenerated, IpAddress, Account, Computer;
+Failed
+| join kind=inner Success on IpAddress, Account
+| where SuccessTime > FirstFail and SuccessTime <= LastFail + 15m
+| project FirstFail, LastFail, SuccessTime, Computer, Account, IpAddress, FailCount
+
+// 3. Living-off-the-Land Binary (LOLBin) Download Activity (MITRE T1105)
+DeviceProcessEvents
+| where Timestamp > ago(7d)
+| where FileName in~ ("certutil.exe", "bitsadmin.exe", "mshta.exe", "rundll32.exe")
+| where ProcessCommandLine has_any ("http://", "https://", "-urlcache", "/transfer")
+| project Timestamp, DeviceName, AccountName, InitiatingProcessFileName, FileName, ProcessCommandLine
+| sort by Timestamp desc
